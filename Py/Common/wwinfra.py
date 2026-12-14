@@ -36,6 +36,7 @@ import graphics as gfx
 import time
 from wwflex import FlexToFlexoWin, FlexToFlascii, FlexToCsyntaxFlascii, AsciiFlex
 import copy
+import importlib.util
 
 # used by Claude code
 from dataclasses import dataclass
@@ -693,6 +694,8 @@ class ConstWWbitClass:
 
         self.host_os = os.getenv("OS")
         self.project_exec = None  # this is used as a global for an imported Project_exec.py file, should there be one
+        self.exec_globals = globals().copy()    # Globals used for exec statements
+
         self.crt_fade_delay_param = 0
         self.radar = None   # set this if we're doing a radar-style display
         self.no_toggle_switch_warn = False  # Apologies for the double-negative, but the warning should normally
@@ -816,7 +819,31 @@ class ConstWWbitClass:
             ((self.CAMERA_INDEX_BASE_ADDRESS, ~0), "Camera Index"),
         ]
 
+    def fetch_project_exec(self):
+        # There can be a source file that contains subroutines that might be called by exec statements specific
+        #   to the particular project under simulation.  If the file exists in the current working dir, add it
+        #   to the globals used for exec.
+        sys.path.append('.')
 
+        if self.project_exec:
+            del self.project_exec
+        self.project_exec = None
+        if os.path.exists("project_exec.py"):
+            module_name = "project_exec"
+            spec = importlib.util.spec_from_file_location(module_name, "project_exec.py")
+            self.project_exec = importlib.util.module_from_spec(spec)
+
+            sys.modules[module_name] = self.project_exec
+            spec.loader.exec_module(self.project_exec)
+
+            public_attrs = getattr(
+                self.project_exec,
+                "__all__",
+                [k for k in dir(self.project_exec) if not k.startswith("_")]
+            )
+            self.exec_globals.update({k: getattr(self.project_exec, k) for k in public_attrs})
+
+            print("imported project_exec.py")
 
     # read the size of the display itself from Windows
     def get_display_size(self):

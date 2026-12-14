@@ -314,12 +314,7 @@ def main_run_sim(args, cb, cpu):
     # There can be a source file that contains subroutines that might be called by exec statements specific
     #   to the particular project under simulation.  If the file exists in the current working dir, import it.
     if os.path.exists("project_exec.py"):
-        sys.path.append('.')
-        import project_exec
-        print("imported project_exec.py")
-        cb.project_exec = project_exec
-        cpu.re_fetch_project_exec()
-
+        cb.fetch_project_exec()
 
     if cb.sim_params.get_simparam("Radar"):
                                         # heading is given as degrees from North, counting up clockwise
