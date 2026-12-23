@@ -375,8 +375,8 @@ def decode_556_block(words, ww_file, ditto_count: int) -> Tuple[bool, Union[int,
 
         # the op-code below is a "Check Location Five" instruction, conventional signal of xsum
         # not sure why there are two versions.  The CK 005 is the "standard" xsum indicator, but CK 3755 turned up too.
-        elif words[offset] == 0o054004 or words[offset] == 0o054005:  # or   # backed out some experiments here...
-            #  words[offset] == 0o057755 :  # or words[offset] == 0o055077:
+        elif words[offset] == 0o054004 or words[offset] == 0o054005 or  \
+             words[offset] == 0o057755 :  # or words[offset] == 0o055077:
             if offset + 1 >= len(words):
                 cb.log.warn("WW Block Checksum check failed: xsum_instruction=0o%06o, but no following word" %
                             words[offset])
