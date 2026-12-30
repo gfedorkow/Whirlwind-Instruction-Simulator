@@ -228,8 +228,9 @@ def write_core_wrapper(input_file: str, base_filename: str, ww_file, sequence: i
         packed_string_list = scan_for_packed_strings (core_list, is_octal_block)
         wwinfra.write_core(cb, core_list, 0, is_octal_block, input_file, title, jump_to, core_file_name,
                            string_list + packed_string_list, block_msg, stats_string, fatal_fcn=fatal)
-        alog.log (core_file_name, ArchaeoAttr.fileSize, os.path.getsize (core_file_name))
-        alog.log (core_file_name, ArchaeoAttr.tapeId, title)
+        if core_file_name:
+            alog.log (core_file_name, ArchaeoAttr.fileSize, os.path.getsize (core_file_name))
+            alog.log (core_file_name, ArchaeoAttr.tapeId, title)
     else:
         alog.log (core_file_name, ArchaeoAttr.error, "ignored")
         ignored_files += 1
@@ -374,8 +375,8 @@ def decode_556_block(words, ww_file, ditto_count: int) -> Tuple[bool, Union[int,
 
         # the op-code below is a "Check Location Five" instruction, conventional signal of xsum
         # not sure why there are two versions.  The CK 005 is the "standard" xsum indicator, but CK 3755 turned up too.
-        elif words[offset] == 0o054004 or words[offset] == 0o054005:  # or   # backed out some experiments here...
-            #  words[offset] == 0o057755 :  # or words[offset] == 0o055077:
+        elif words[offset] == 0o054004 or words[offset] == 0o054005 or  \
+             words[offset] == 0o057755 :  # or words[offset] == 0o055077:
             if offset + 1 >= len(words):
                 cb.log.warn("WW Block Checksum check failed: xsum_instruction=0o%06o, but no following word" %
                             words[offset])

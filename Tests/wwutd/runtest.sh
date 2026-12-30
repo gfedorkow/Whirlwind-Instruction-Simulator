@@ -11,6 +11,9 @@ diff () {
 }
 
 test_file=102663328_fb131-0-2690_new_decoders_3of4
+asm="$PYTHONPATH/../../Py/Assembler/wwasm.py"		# Use quotes since can't resolve backslash yet -- it's needed for file name translation
+sim="$PYTHONPATH/../../Py/Sim/wwsim.py"
+wwutd="$PYTHONPATH/../../Py/Tape-Decode/wwutd.py"
 
 echo "Universal Tape Decoder tests:"
 if [ "$1" == "--Accept" ];
@@ -18,11 +21,9 @@ then
 	echo "Accepting..."
 	rm -rf TestRefs/
 	mkdir TestRefs
+	python $wwutd ${test_file}.7ch  >&wwutd.log
 	cp wwutd.log ${test_file}_gs001.tcore TestRefs/
 else
-	asm="$PYTHONPATH/../../Py/Assembler/wwasm.py"		# Use quotes since can't resolve backslash yet -- it's needed for file name translation
-	sim="$PYTHONPATH/../../Py/Sim/wwsim.py"
-	wwutd="$PYTHONPATH/../../Py/Tape-Decode/wwutd.py"
 	rm -f ${test_file}_gs001.tcore  wwutd.log tmp-wwutd.log tmp-ref-wwutd.log 
 	python $wwutd ${test_file}.7ch  >&wwutd.log
 
