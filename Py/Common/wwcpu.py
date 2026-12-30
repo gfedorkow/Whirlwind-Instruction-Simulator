@@ -32,13 +32,6 @@ import SI_Address_Decode
 
 from typing import List, Dict, Tuple, Sequence, Union, Any
 
-# There can be a source file that contains subroutines that might be called by exec statements specific
-#   to the particular project under simulation.  If the file exists in the current working dir, import it.
-# if os.path.exists("project_exec.py"):
-#     sys.path.append('.')
-#     from project_exec import *
-#     print("imported project_exec.py")
-
 def getiolog():
     return ww_io_sim.getiolog()
 
@@ -175,21 +168,7 @@ class CpuClass:
 
         self.kbd_int = 0    # Count of keyboard interrupts
 
-        self.project_exec = None
-
         self.reset()        # LAS Call this between runs. Likely more of what's in __init__ should go here
-
-    def re_fetch_project_exec(self):
-        # There can be a source file that contains subroutines that might be called by exec statements specific
-        #   to the particular project under simulation.  If the file exists in the current working dir, import it.
-        if self.project_exec:
-            del self.project_exec
-        self.project_exec = None
-        if os.path.exists("project_exec.py"):
-            sys.path.append('.')
-            import project_exec
-            print("imported project_exec.py")
-            self.project_exec = project_exec
 
     def reset (self):
         # Accumulated time based on the table in 2M-077. Using float since some
@@ -490,31 +469,7 @@ class CpuClass:
                 exec_op = "exec"
                 self.cb.log.warn("deprecated @E format: '%s'" % line)
             if exec_op == "exec":
-                # this got a lot more complicated when I found I needed to import project_exec files dynamically...
-                # You can't write "from foo import *" inside a function; you can write "import foo".
-                # But some exec stmts refer to functions that are part of wwsim, and others are imported from
-                # project_exec.  So I test to see which is which, and exec the "right" one.
-                fn = re.sub("[ (].*", "", line)
-
-                # I cannot see why this test does not work!
-                #if fn in globals() and callable(globals()[fn]):
-                #    print("local")
-                local = False
-                try:
-                    exec(line)
-                    local = True
-                except NameError:
-                    pass
-                if local == False:
-                    try:
-                        exec("self.project_exec." + line)
-                #    exec(line)
-
-                    except Exception as ex:
-                        # https://stackoverflow.com/questions/9823936/python-how-do-i-know-what-type-of-exception-occurred
-                        template = "An exception of type {0} occurred. Arguments:\n   {1!r}"
-                        message = template.format(type(ex).__name__, ex.args)
-                        self.cb.log.warn("Exec of '%s' failed at pc=0o%03o\n  %s" % (line, pc, message))
+                exec(line, globals=cb.exec_globals, locals=locals())
             elif exec_op == "print":
                 self.wwprint(line)
             else:
