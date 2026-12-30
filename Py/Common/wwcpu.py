@@ -469,6 +469,7 @@ class CpuClass:
                 exec_op = "exec"
                 self.cb.log.warn("deprecated @E format: '%s'" % line)
             if exec_op == "exec":
+                self.project_exec = self.cb.project_exec
                 exec(line, globals=cb.exec_globals, locals=locals())
             elif exec_op == "print":
                 self.wwprint(line)
